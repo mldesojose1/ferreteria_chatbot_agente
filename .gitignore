@@ -1,0 +1,62 @@
+# =====================
+# Node / Frontend (React/Vite)
+# =====================
+node_modules/
+dist/
+dist-ssr/
+*.local
+.npm
+npm-debug.log*
+
+# =====================
+# Python / Agente
+# =====================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+env/
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.sqlite3
+
+# =====================
+# Java / Backend (Spring Boot + Gradle)
+# =====================
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+*.class
+*.log
+
+# =====================
+# IDEs / OS
+# =====================
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# =====================
+# Envs & Secrets
+# =====================
+.env
+.env.*
+!.env.example
+
+# =====================
+# Data
+# =====================
+agente/pdfs/

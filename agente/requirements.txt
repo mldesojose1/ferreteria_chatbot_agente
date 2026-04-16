@@ -1,0 +1,9 @@
+google-generativeai
+psycopg2-binary
+pypdf
+python-dotenv
+fastapi
+uvicorn
+
+pytest
+httpx
