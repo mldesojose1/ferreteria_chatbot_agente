@@ -2,9 +2,12 @@ import google.generativeai as genai
 import psycopg2
 import pypdf
 import os
-from config.settings import GEMINI_API_KEY, DATABASE_URL, EMBEDDING_MODEL
+from config.settings import GEMINI_API_KEY, DATABASE_URL, EMBEDDING_MODEL, GEMINI_API_HOST
 
-genai.configure(api_key=GEMINI_API_KEY)
+genai.configure(
+    api_key=GEMINI_API_KEY,
+    client_options={"api_endpoint": GEMINI_API_HOST}
+)
 
 def chunk_pdf(filepath: str, chunk_size: int = 512) -> list[str]:
     reader = pypdf.PdfReader(filepath)

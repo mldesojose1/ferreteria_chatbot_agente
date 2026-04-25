@@ -1,8 +1,11 @@
 import google.generativeai as genai
 import psycopg2
-from config.settings import GEMINI_API_KEY, DATABASE_URL, EMBEDDING_MODEL, RAG_SIMILARITY_THRESHOLD, RAG_TOP_K
+from config.settings import GEMINI_API_KEY, DATABASE_URL, EMBEDDING_MODEL, RAG_SIMILARITY_THRESHOLD, RAG_TOP_K, GEMINI_API_HOST
 
-genai.configure(api_key=GEMINI_API_KEY)
+genai.configure(
+    api_key=GEMINI_API_KEY,
+    client_options={"api_endpoint": GEMINI_API_HOST}
+)
 
 def rag_search(message: str) -> list[dict]:
     result = genai.embed_content(

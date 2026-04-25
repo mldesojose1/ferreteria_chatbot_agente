@@ -4,38 +4,26 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 export const chatService = {
   createSession: async (clientName: string = 'Invitado'): Promise<SessionResponse> => {
-    // Para simplificar sin backend real si la petición falla
-    try {
-        const res = await fetch(`${API_BASE_URL}/chat/session`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clientName, channel: 'web' }),
-        });
-        if (!res.ok) throw new Error('Error creating session');
-        return res.json();
-    } catch(e) {
-        // mock return if backend not ready
-        return { sessionId: 'mock-session-id', createdAt: new Date().toISOString() };
-    }
+    const res = await fetch(`${API_BASE_URL}/chat/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientName, channel: 'web' }),
+    });
+    if (!res.ok) throw new Error(`Error creating session: ${res.status} ${res.statusText}`);
+    return res.json();
   },
   sendMessage: async (sessionId: string, message: string): Promise<MessageResponse> => {
-    try {
-        const res = await fetch(`${API_BASE_URL}/chat/message`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId, message }),
-        });
-        if (!res.ok) throw new Error('Error sending message');
-        return res.json();
-    } catch(e) {
-        // mock return
-        return {
-            messageId: Math.random().toString(),
-            response: "Respuesta mock del bot. Backend no está conectado aún.",
-            proforma: null,
-            hasQuote: false
-        }
+    const res = await fetch(`${API_BASE_URL}/chat/message`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, message }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      const detail = body?.message || body?.error || `${res.status} ${res.statusText}`;
+      throw new Error(detail);
     }
+    return res.json();
   },
   getQuote: async (sessionId: string): Promise<Quote> => {
     const res = await fetch(`${API_BASE_URL}/chat/${sessionId}/quote`);

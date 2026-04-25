@@ -1,7 +1,10 @@
 import google.generativeai as genai
-from config.settings import LLM_MODEL, GEMINI_API_KEY
+from config.settings import LLM_MODEL, GEMINI_API_KEY, GEMINI_API_HOST
 
-genai.configure(api_key=GEMINI_API_KEY)
+genai.configure(
+    api_key=GEMINI_API_KEY,
+    client_options={"api_endpoint": GEMINI_API_HOST}
+)
 
 def detect_intent(user_message: str) -> str:
     prompt = f"""

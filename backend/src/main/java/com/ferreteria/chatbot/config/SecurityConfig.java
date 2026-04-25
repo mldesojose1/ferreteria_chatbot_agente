@@ -18,7 +18,9 @@ public class SecurityConfig {
                 config.setAllowedHeaders(List.of("*"));
                 return config;
             }))
-            .authorizeHttpRequests(auth -> auth.requestMatchers("/api/v1/**").permitAll().anyRequest().authenticated());
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/v1/**", "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
+                .anyRequest().authenticated());
         return http.build();
     }
 }

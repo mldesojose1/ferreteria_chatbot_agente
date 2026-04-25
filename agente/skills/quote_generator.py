@@ -1,8 +1,11 @@
 import google.generativeai as genai
 import json
-from config.settings import LLM_MODEL, GEMINI_API_KEY
+from config.settings import LLM_MODEL, GEMINI_API_KEY, GEMINI_API_HOST
 
-genai.configure(api_key=GEMINI_API_KEY)
+genai.configure(
+    api_key=GEMINI_API_KEY,
+    client_options={"api_endpoint": GEMINI_API_HOST}
+)
 
 def generate_quote(context: str, project_type: str, dimensions: str, finish_level: str) -> dict:
     prompt = f"""
@@ -48,9 +51,12 @@ def generate_quote(context: str, project_type: str, dimensions: str, finish_leve
     model = genai.GenerativeModel(LLM_MODEL)
     response = model.generate_content(prompt)
     content = response.text.strip()
-    if content.startswith("```json"):
-        content = content[7:-3]
+    # Strip markdown code fences: ```json ... ``` or ``` ... ```
+    if content.startswith("```"):
+        content = content.split("\n", 1)[-1]
+        if content.endswith("```"):
+            content = content[:-3].rstrip()
     try:
-         return json.loads(content)
+        return json.loads(content)
     except Exception:
-         return None
+        return None

@@ -44,7 +44,7 @@ public class ChatService {
         chatMessageRepository.save(userMessage);
 
         List<MessageHistoryDto> history = chatMessageRepository
-                .findTop10BySessionIdOrderByCreatedAtDesc(session.getId())
+                .findTop10BySessionIdOrderByCreatedAtAsc(session.getId())
                 .stream()
                 .map(m -> new MessageHistoryDto(m.getRole(), m.getContent()))
                 .toList();

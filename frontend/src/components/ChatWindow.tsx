@@ -36,13 +36,14 @@ export const ChatWindow: React.FC = () => {
     dispatch({ type: 'SET_LOADING', payload: true });
 
     try {
-      if (!sessionId) {
-          const session = await chatService.createSession();
-          dispatch({ type: 'SET_SESSION', payload: session.sessionId });
+      let activeSessionId = sessionId;
+      if (!activeSessionId) {
+        const session = await chatService.createSession();
+        activeSessionId = session.sessionId;
+        dispatch({ type: 'SET_SESSION', payload: activeSessionId });
       }
-      const activeSessionId = sessionId || 'mock';
       const response = await chatService.sendMessage(activeSessionId, userMessage.content);
-      
+
       const assistantMessage = {
         id: response.messageId,
         sessionId: activeSessionId,
@@ -50,38 +51,49 @@ export const ChatWindow: React.FC = () => {
         content: response.response,
         timestamp: new Date().toISOString()
       };
-      
+
       dispatch({ type: 'ADD_MESSAGE', payload: assistantMessage });
 
       if (response.proforma) {
         dispatch({ type: 'SET_QUOTE', payload: response.proforma });
       }
-      
+
     } catch (error) {
-      dispatch({ type: 'SET_ERROR', payload: 'Error de comunicación' });
+      const msg = error instanceof Error ? error.message : 'Error de comunicación con el servidor';
+      dispatch({ type: 'SET_ERROR', payload: msg });
+      dispatch({
+        type: 'ADD_MESSAGE',
+        payload: {
+          id: Math.random().toString(),
+          sessionId: sessionId || '',
+          role: 'assistant' as const,
+          content: `Error: ${msg}`,
+          timestamp: new Date().toISOString(),
+        },
+      });
     } finally {
       dispatch({ type: 'SET_LOADING', payload: false });
     }
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', maxWidth: '600px', margin: '0 auto', borderLeft: '1px solid var(--color-surface)', borderRight: '1px solid var(--color-surface)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', maxWidth: '800px', margin: '0 auto', borderLeft: '1px solid #e0e0e0', borderRight: '1px solid #e0e0e0', backgroundColor: 'var(--color-bg)', boxShadow: '0 0 20px rgba(0,0,0,0.05)' }}>
       <Header />
-      
+
       <div style={{ flex: 1, overflowY: 'auto', padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column' }}>
         {messages.map((msg, idx) => (
           <React.Fragment key={msg.id}>
-             <MessageBubble message={msg} />
-             {currentQuote && idx === messages.length - 1 && msg.role === 'assistant' && (
-                 <QuoteCard quote={currentQuote} />
-             )}
+            <MessageBubble message={msg} />
+            {currentQuote && idx === messages.length - 1 && msg.role === 'assistant' && (
+              <QuoteCard quote={currentQuote} />
+            )}
           </React.Fragment>
         ))}
         {isLoading && <LoadingDots />}
         <div ref={endOfMessagesRef} />
       </div>
 
-      <div style={{ padding: 'var(--spacing-md)', borderTop: '1px solid var(--color-surface)', backgroundColor: 'var(--color-bg)' }}>
+      <div style={{ padding: 'var(--spacing-md)', borderTop: '1px solid #e0e0e0', backgroundColor: 'var(--color-surface)', zIndex: 10 }}>
         <form onSubmit={handleSend} style={{ display: 'flex', gap: 'var(--spacing-sm)' }}>
           <input
             type="text"
@@ -90,12 +102,14 @@ export const ChatWindow: React.FC = () => {
             placeholder="Escribe tu mensaje..."
             style={{
               flex: 1,
-              padding: 'var(--spacing-sm) var(--spacing-md)',
+              padding: 'var(--spacing-md)',
               borderRadius: 'var(--radius-lg)',
-              border: '1px solid var(--color-surface)',
-              backgroundColor: 'rgba(255,255,255,0.05)',
+              border: '1px solid #d1d1d1',
+              backgroundColor: 'var(--color-surface)',
               color: 'var(--color-text)',
-              outline: 'none'
+              fontSize: '15px',
+              outline: 'none',
+              boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.05)'
             }}
           />
           <button type="submit" className="btn btn-primary" disabled={isLoading} style={{ borderRadius: 'var(--radius-lg)' }}>

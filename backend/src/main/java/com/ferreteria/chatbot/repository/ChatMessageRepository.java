@@ -9,5 +9,5 @@ import java.util.UUID;
 
 @Repository
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> {
-    List<ChatMessage> findTop10BySessionIdOrderByCreatedAtDesc(UUID sessionId);
+    List<ChatMessage> findTop10BySessionIdOrderByCreatedAtAsc(UUID sessionId);
 }
